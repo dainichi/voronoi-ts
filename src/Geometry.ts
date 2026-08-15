@@ -88,13 +88,13 @@ export function circleTangentTo2LinesThroughPoint(l1: Line, l2: Line, p: Point, 
     return circleCenterOnLine(l0, v, p, dot(n1, l0) - l1.offset, dot(n1, v), pOnLine);
 }
 
-export function circleTangentToLineThrough2Points(l: Line, p1: Point, p2: Point): Circle | undefined {
+export function circleTangentToLineThrough2Points(l: Line, p1: Point, p2: Point, pOnLine = false): Circle | undefined {
     const a_n = l.normal,
         d_n = scale(sub(p2, p1), 2),
         C = dot(p2, p2) - dot(p1, p1),
         v = perp(d_n),
         line_s = Math.abs(d_n.x) > 1e-12 ? { x: C / d_n.x, y: 0 } : { x: 0, y: C / d_n.y };
-    return circleCenterOnLine(line_s, v, p2, dot(a_n, line_s) - l.offset, dot(a_n, v));
+    return circleCenterOnLine(line_s, v, p2, dot(a_n, line_s) - l.offset, dot(a_n, v), pOnLine);
 }
 
 export function lineThroughPointAndLine(point: Point, lineThroughPoint: Line, otherLine: Line): Circle | undefined {

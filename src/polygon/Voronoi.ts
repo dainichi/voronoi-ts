@@ -91,10 +91,10 @@ export class Voronoi {
     }
   }
 
-  private circle1E2V(as: Edge, bs: Vertex, cs: Vertex): Circle | undefined {
-    const circle = circleTangentToLineThrough2Points(as.line, bs.p, cs.p);
+  private circle1E2V(as: Edge, bs: Vertex, cs: Vertex, bsAtEndOfEdge = false, csAtEndOfEdge = false): Circle | undefined {
+    const circle = circleTangentToLineThrough2Points(as.line, bs.p, cs.p, bsAtEndOfEdge || csAtEndOfEdge);
     if (circle) {
-      if (bs.inCone(circle.center) && cs.inCone(circle.center)) {
+      if ((bsAtEndOfEdge || bs.inCone(circle.center)) && (csAtEndOfEdge || cs.inCone(circle.center))) {
         return circle;
       } else {
         console.log("1E2V circle event outside cone");
@@ -144,29 +144,32 @@ export class Voronoi {
     }
     // ─────────────────────────────── VEV ───────────────────────────────
     else if (as instanceof Vertex && bs instanceof Edge && cs instanceof Vertex) {
-      if (bs.start === as || bs.end === as) {
-        circle = lineThroughPointAndPoint(as.p, bs.line, cs.p);
-      } else if (bs.start === cs) {
-        circle = lineThroughPointAndPoint(cs.p, bs.line, as.p);
-      } else {
-        circle = this.circle1E2V(bs, cs, as);
+      // if (bs.start === as || bs.end === as) {
+      //   circle = lineThroughPointAndPoint(as.p, bs.line, cs.p);
+      // // } else if (bs.start === cs) {
+      // //   circle = lineThroughPointAndPoint(cs.p, bs.line, as.p);
+      // } else {
+        if (bs.start == cs && bs.end == as) {
+          //parallel lines
+        } else {
+        circle = this.circle1E2V(bs, cs, as, bs.start === cs, bs.start === as || bs.end === as);
       }
     }
     // ─────────────────────────────── VVE ───────────────────────────────
     else if (as instanceof Vertex && bs instanceof Vertex && cs instanceof Edge) {
-      if (cs.end === bs) {
-        circle = lineThroughPointAndPoint(bs.p, cs.line, as.p);
-      } else {
-        circle = this.circle1E2V(cs, as, bs);
-      }
+      // if (cs.end === bs) {
+      //   circle = lineThroughPointAndPoint(bs.p, cs.line, as.p);
+      // } else {
+        circle = this.circle1E2V(cs, as, bs, false, cs.end === bs);
+      // }
     }
     // ─────────────────────────────── EVV ───────────────────────────────
     else if (as instanceof Edge && bs instanceof Vertex && cs instanceof Vertex) {
-      if (as.start === bs) {
-        circle = lineThroughPointAndPoint(bs.p, as.line, cs.p);
-      } else {
-        circle = this.circle1E2V(as, bs, cs);
-      }
+      // if (as.start === bs) {
+      //   circle = lineThroughPointAndPoint(bs.p, as.line, cs.p);
+      // } else {
+        circle = this.circle1E2V(as, bs, cs, as.start === bs, false);
+      // }
     }
     // ─────────────────────────────── VVV ───────────────────────────────
     else if (as instanceof Vertex && bs instanceof Vertex && cs instanceof Vertex) {
