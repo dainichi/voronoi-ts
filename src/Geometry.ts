@@ -56,17 +56,17 @@ export function parabolaY(p: Point, d: number, x: number): number {
 
 // Finds the point on line l0+t*v equidistant from point p
 // and an edge whose distance at the reference point is r0, changing at rate rv.
-export function circleCenterOnLine(l0: Point, v: Vec2, p: Point, r0: number, rv: number): Circle | undefined {
+export function circleCenterOnLine(l0: Point, v: Vec2, p: Point, r0: number, rv: number, pOnLine = false): Circle | undefined {
     const d = sub(l0, p);
     const qa = dot(v, v) - rv * rv;
     const qb = 2 * (dot(d, v) - r0 * rv);
     const qc = dot(d, d) - r0 * r0;
     const disc = qb * qb - 4 * qa * qc;
-    if (disc < 0) {
+    if (disc < 0 && !pOnLine) {
         console.log("negative discriminant");
         return undefined;
     }
-    const sqrtDisc = Math.sqrt(disc);
+    const sqrtDisc = pOnLine ? 0 : Math.sqrt(disc);
     const t = (-qb - sqrtDisc) / (2 * qa);
     const r = r0 + t * rv;
 
@@ -77,7 +77,7 @@ export function circleCenterOnLine(l0: Point, v: Vec2, p: Point, r0: number, rv:
     return { center: add(l0, scale(v, t)), radius: r };
 }
 
-export function circleTangentTo2LinesThroughPoint(l1: Line, l2: Line, p: Point): Circle | undefined {
+export function circleTangentTo2LinesThroughPoint(l1: Line, l2: Line, p: Point, pOnLine = false): Circle | undefined {
     const
         n1 = l1.normal,
         n2 = l2.normal,
@@ -85,7 +85,7 @@ export function circleTangentTo2LinesThroughPoint(l1: Line, l2: Line, p: Point):
         C = l1.offset - l2.offset,
         v = perp(d_n),
         l0 = Math.abs(d_n.x) > 1e-12 ? { x: C / d_n.x, y: 0 } : { x: 0, y: C / d_n.y };
-    return circleCenterOnLine(l0, v, p, dot(n1, l0) - l1.offset, dot(n1, v));
+    return circleCenterOnLine(l0, v, p, dot(n1, l0) - l1.offset, dot(n1, v), pOnLine);
 }
 
 export function circleTangentToLineThrough2Points(l: Line, p1: Point, p2: Point): Circle | undefined {
