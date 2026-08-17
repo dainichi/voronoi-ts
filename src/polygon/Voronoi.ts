@@ -10,13 +10,11 @@ import {
   solve3x3,
   Circle,
   clockwiseCircumcircle,
-  lineThroughPointAndPoint,
   matRow,
   circleTangentTo2LinesThroughPoint,
   circleTangentToLineThrough2Points,
   parabolaIntersection,
   parabolaY,
-  lineThroughPointAndLine
 } from "../Geometry.js";
 import { assert } from "../utils.js";
 import { BorderEnd as GenericBorderEnd } from "../BorderEnd.js";
@@ -116,60 +114,36 @@ export class Voronoi {
     }
     // ─────────────────────────────── VEE ───────────────────────────────
     else if (as instanceof Vertex && bs instanceof Edge && cs instanceof Edge) {
-      // if (bs.end === as) {
-      //   circle = lineThroughPointAndLine(as.p, bs.line, cs.line)
-      // } else {
-        circle = this.circle1V2E(as, cs, bs, bs.end === as);
-      // }
+      circle = this.circle1V2E(as, cs, bs, bs.end === as);
     }
     // ─────────────────────────────── EVE ───────────────────────────────
     else if (as instanceof Edge && bs instanceof Vertex && cs instanceof Edge) {
       if (as.start === bs && cs.end === bs) {
         //reflex vertex between its own edges: no circle event
-      // } else if (as.start === bs) {
-      //   circle = lineThroughPointAndLine(bs.p, as.line, cs.line);
-      // } else if (cs.end === bs) {
-      //   circle = lineThroughPointAndLine(bs.p, cs.line, as.line);
       } else {
         circle = this.circle1V2E(bs, as, cs, as.start === bs || cs.end === bs);
       }
     }
     // ─────────────────────────────── EEV ───────────────────────────────
     else if (as instanceof Edge && bs instanceof Edge && cs instanceof Vertex) {
-      // if (bs.start === cs) {
-      //   circle = lineThroughPointAndLine(cs.p, bs.line, as.line)
-      // } else {
-        circle = this.circle1V2E(cs, bs, as, bs.start === cs);
-      // }
+      circle = this.circle1V2E(cs, bs, as, bs.start === cs);
     }
     // ─────────────────────────────── VEV ───────────────────────────────
     else if (as instanceof Vertex && bs instanceof Edge && cs instanceof Vertex) {
-      // if (bs.start === as || bs.end === as) {
-      //   circle = lineThroughPointAndPoint(as.p, bs.line, cs.p);
-      // // } else if (bs.start === cs) {
-      // //   circle = lineThroughPointAndPoint(cs.p, bs.line, as.p);
-      // } else {
-        if (bs.start == cs && bs.end == as) {
-          //parallel lines
-        } else {
-        circle = this.circle1E2V(bs, cs, as, bs.start === cs, bs.start === as || bs.end === as);
+      if (bs.start == cs && bs.end == as) {
+        //parallel lines
+      } else {
+        //circle = this.circle1E2V(bs, cs, as, bs.start === cs, bs.start === as || bs.end === as);
+        circle = this.circle1E2V(bs, cs, as, bs.start === cs, bs.end === as);
       }
     }
     // ─────────────────────────────── VVE ───────────────────────────────
     else if (as instanceof Vertex && bs instanceof Vertex && cs instanceof Edge) {
-      // if (cs.end === bs) {
-      //   circle = lineThroughPointAndPoint(bs.p, cs.line, as.p);
-      // } else {
-        circle = this.circle1E2V(cs, as, bs, false, cs.end === bs);
-      // }
+      circle = this.circle1E2V(cs, as, bs, false, cs.end === bs);
     }
     // ─────────────────────────────── EVV ───────────────────────────────
     else if (as instanceof Edge && bs instanceof Vertex && cs instanceof Vertex) {
-      // if (as.start === bs) {
-      //   circle = lineThroughPointAndPoint(bs.p, as.line, cs.p);
-      // } else {
-        circle = this.circle1E2V(as, bs, cs, as.start === bs, false);
-      // }
+      circle = this.circle1E2V(as, bs, cs, as.start === bs, false);
     }
     // ─────────────────────────────── VVV ───────────────────────────────
     else if (as instanceof Vertex && bs instanceof Vertex && cs instanceof Vertex) {
@@ -373,22 +347,18 @@ export function beachSegmentIntersection(s1: Site, s2: Site, sweepY: number): Ci
   }
   // ─────────────────────────────── EV ───────────────────────────────
   else if (s1 instanceof Edge && s2 instanceof Vertex) {
-    if (s1.start === s2) {
-      circle = lineThroughPointAndLine(s2.p, s1.line, sweepLine);
-    } else if (s2.p.y === sweepY) {
-      circle = lineThroughPointAndLine(s2.p, sweepLine, s1.line);
+    if (s1.start === s2 && s2.p.y === sweepY) {
+      circle = { center: s2.p, radius: 0 }
     } else {
-      circle = circleTangentTo2LinesThroughPoint(s1.line, sweepLine, s2.p);
+      circle = circleTangentTo2LinesThroughPoint(s1.line, sweepLine, s2.p, s1.start === s2 || s2.p.y === sweepY);
     }
   }
   // ─────────────────────────────── VE ───────────────────────────────
   else if (s1 instanceof Vertex && s2 instanceof Edge) {
-    if (s2.end === s1) {
-      circle = lineThroughPointAndLine(s1.p, s2.line, sweepLine);
-    } else if (s1.p.y === sweepY) {
-      circle = lineThroughPointAndLine(s1.p, sweepLine, s2.line);
+    if (s2.end === s1 && s1.p.y === sweepY) {
+      circle = { center: s1.p, radius: 0 }
     } else {
-      circle = circleTangentTo2LinesThroughPoint(sweepLine, s2.line, s1.p);
+      circle = circleTangentTo2LinesThroughPoint(sweepLine, s2.line, s1.p, s2.end === s1 || s1.p.y === sweepY);
     }
   }
   // ─────────────────────────────── VV ───────────────────────────────

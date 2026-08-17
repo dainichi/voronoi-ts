@@ -59,15 +59,15 @@ export function parabolaY(p: Point, d: number, x: number): number {
 export function circleCenterOnLine(l0: Point, v: Vec2, p: Point, r0: number, rv: number, pOnLine = false): Circle | undefined {
     const d = sub(l0, p);
     const qa = dot(v, v) - rv * rv;
-    const qb = 2 * (dot(d, v) - r0 * rv);
+    const qb2 = (dot(d, v) - r0 * rv);
     const qc = dot(d, d) - r0 * r0;
-    const disc = qb * qb - 4 * qa * qc;
-    if (disc < 0 && !pOnLine) {
+    const disc4 = qb2 * qb2 - qa * qc;
+    if (disc4 < 0 && !pOnLine) {
         console.log("negative discriminant");
         return undefined;
     }
-    const sqrtDisc = pOnLine ? 0 : Math.sqrt(disc);
-    const t = (-qb - sqrtDisc) / (2 * qa);
+    const sqrtDisc2 = pOnLine ? 0 : Math.sqrt(disc4);
+    const t = (-qb2 - sqrtDisc2) / qa;
     const r = r0 + t * rv;
 
     if (r < 0) {
@@ -95,29 +95,6 @@ export function circleTangentToLineThrough2Points(l: Line, p1: Point, p2: Point,
         v = perp(d_n),
         line_s = Math.abs(d_n.x) > 1e-12 ? { x: C / d_n.x, y: 0 } : { x: 0, y: C / d_n.y };
     return circleCenterOnLine(line_s, v, p2, dot(a_n, line_s) - l.offset, dot(a_n, v), pOnLine);
-}
-
-export function lineThroughPointAndLine(point: Point, lineThroughPoint: Line, otherLine: Line): Circle | undefined {
-    const ev_n = lineThroughPoint.normal;
-    const oe_n = otherLine.normal;
-    const r = (otherLine.offset - dot(point, oe_n)) / (dot(ev_n, oe_n) - 1);
-    if (r < 0) {
-        console.log("negative radius in LineThroughPointAndLine");
-        return undefined;
-    }
-    return { center: add(point, scale(ev_n, r)), radius: r };
-}
-
-export function lineThroughPointAndPoint(point: Point, lineThroughPoint: Line, otherPoint: Point): Circle | undefined {
-    const ev_n = lineThroughPoint.normal;
-    const c = sub(otherPoint, point);
-    const denom = 2 * dot(c, ev_n);
-    if (Math.abs(denom) < 1e-12) {
-        console.log("Denominator too small in edgeThroughVertexAndVertex");
-        return undefined;
-    }
-    const r = dot(c, c) / denom;
-    return { center: add(point, scale(ev_n, r)), radius: r };
 }
 
 export function solve3x3(matrix: readonly [
