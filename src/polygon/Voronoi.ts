@@ -13,8 +13,6 @@ import {
   matRow,
   circleTangentTo2LinesThroughPoint,
   circleTangentToLineThrough2Points,
-  parabolaIntersection,
-  parabolaY,
 } from "../Geometry.js";
 import { assert } from "../utils.js";
 import { BorderEnd as GenericBorderEnd } from "../BorderEnd.js";
@@ -363,9 +361,11 @@ export function beachSegmentIntersection(s1: Site, s2: Site, sweepY: number): Ci
   }
   // ─────────────────────────────── VV ───────────────────────────────
   else if (s1 instanceof Vertex && s2 instanceof Vertex) {
-    const x = parabolaIntersection(s1.p, s2.p, sweepY);
-    const y = parabolaY(s1.p, sweepY, x);
-    circle = { center: { x, y }, radius: y - sweepY };
+    circle = circleTangentToLineThrough2Points(sweepLine, s1.p, s2.p, s1.p.y === sweepY || s2.p.y === sweepY);
+    //circle = circleTangentToLineThrough2Points(sweepLine, s2.p, s1.p, s1.p.y === sweepY || s2.p.y === sweepY);
+    // const x = parabolaIntersection(s1.p, s2.p, sweepY);
+    // const y = parabolaY(s1.p, sweepY, x);
+    // circle = { center: { x, y }, radius: y - sweepY };
   } else {
     throw new Error("Invalid arguments for beachSegmentIntersection");
   }

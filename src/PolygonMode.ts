@@ -1,4 +1,4 @@
-import { parabolaIntersection, parabolaY } from "./Geometry.js";
+import { parabolaY } from "./Geometry.js";
 import { beachSegmentIntersection } from "./polygon/Voronoi.js";
 import { dot, Point } from "./Point.js";
 import type { SiteMode } from "./SiteMode.js";
